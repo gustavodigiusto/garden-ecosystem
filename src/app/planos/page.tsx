@@ -120,7 +120,9 @@ export default function Planos() {
             >
               {o.id === "acompanhamento"
                 ? "programa de 90 dias"
-                : `encontro único de ${o.duracaoMin} minutos`}
+                : o.id === "checkup"
+                  ? "consulta + retorno em até 30 dias"
+                  : `encontro único de ${o.duracaoMin} minutos`}
             </p>
 
             <ul style={lista}>

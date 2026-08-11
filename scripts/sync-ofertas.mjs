@@ -28,7 +28,9 @@ const ofertas = ordem
   .map((id) => ativos.find((o) => o.id === id))
   .filter(Boolean)
   .map((o) => ({
-    id: { o2: 'avaliacao', o3: 'acompanhamento', o4: 'avulsa' }[o.id],
+    // 'checkup' desde 11/08/2026 (era 'avulsa'; trocado antes de
+    // existir qualquer agendamento real com o id antigo)
+    id: { o2: 'avaliacao', o3: 'acompanhamento', o4: 'checkup' }[o.id],
     tier: o.tier,
     nome: o.name,
     preco: o.price,
