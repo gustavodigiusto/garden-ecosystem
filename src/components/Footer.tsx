@@ -1,5 +1,10 @@
 import Link from "next/link";
 
+/**
+ * O rodapé carrega a identificação exigida pela CFM 2.336/2023 em
+ * TODAS as páginas — nome, CRM e responsabilidade técnica — não só
+ * na página de ofertas.
+ */
 export default function Footer() {
   return (
     <footer style={{
@@ -35,73 +40,55 @@ export default function Footer() {
               fontSize: '0.8rem', color: 'rgba(255,255,255,0.35)', lineHeight: 1.6,
               fontFamily: 'var(--font-jakarta), sans-serif', maxWidth: '240px',
             }}>
-              Medicina preventiva de precisão. Traduzindo ciência de ponta em autoconhecimento aplicável.
+              Medicina integrativa com método: avaliação, plano por escrito e
+              acompanhamento de verdade.
             </p>
           </div>
 
-          {/* Plataforma */}
+          {/* Acompanhamento */}
           <div>
-            <p style={{
-              fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase',
-              letterSpacing: '0.1em', color: 'rgba(255,255,255,0.4)', marginBottom: '0.75rem',
-              fontFamily: 'var(--font-jakarta), sans-serif',
-            }}>Plataforma</p>
+            <p style={colTitle}>Acompanhamento</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {[
-                { href: "/onboarding", label: "Pré-Consulta" },
-                { href: "/dashboard", label: "Portal do Paciente" },
-                { href: "/dashboard/educacao", label: "Educação Continuada" },
+                { href: "/planos", label: "Formas de acompanhamento" },
+                { href: "/agendar", label: "Agendar consulta" },
+                { href: "/mapa", label: "Mapa de estilo de vida" },
               ].map(l => (
-                <Link key={l.href} href={l.href} style={{
-                  fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', textDecoration: 'none',
-                  fontFamily: 'var(--font-jakarta), sans-serif', transition: 'color 0.2s',
-                }}>{l.label}</Link>
+                <Link key={l.href} href={l.href} style={colLink}>{l.label}</Link>
               ))}
             </div>
           </div>
 
           {/* Institucional */}
           <div>
-            <p style={{
-              fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase',
-              letterSpacing: '0.1em', color: 'rgba(255,255,255,0.4)', marginBottom: '0.75rem',
-              fontFamily: 'var(--font-jakarta), sans-serif',
-            }}>Institucional</p>
+            <p style={colTitle}>Institucional</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               {[
-                { href: "/visao-e-missao", label: "Visão e Missão" },
-                { href: "#", label: "Dr. Gustavo Di Giusto" },
-                { href: "#", label: "LGPD & Privacidade" },
+                { href: "/visao-e-missao", label: "A Garden" },
+                { href: "/privacidade", label: "Política de Privacidade" },
+                { href: "/termos", label: "Termos de Uso" },
               ].map(l => (
-                <Link key={l.label} href={l.href} style={{
-                  fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', textDecoration: 'none',
-                  fontFamily: 'var(--font-jakarta), sans-serif', transition: 'color 0.2s',
-                }}>{l.label}</Link>
+                <Link key={l.href} href={l.href} style={colLink}>{l.label}</Link>
               ))}
             </div>
           </div>
 
           {/* Contato */}
           <div>
-            <p style={{
-              fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase',
-              letterSpacing: '0.1em', color: 'rgba(255,255,255,0.4)', marginBottom: '0.75rem',
-              fontFamily: 'var(--font-jakarta), sans-serif',
-            }}>Contato</p>
+            <p style={colTitle}>Contato</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              <p style={{
-                fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)',
-                fontFamily: 'var(--font-jakarta), sans-serif',
-              }}>São Paulo, Brasil</p>
-              <Link href="/onboarding" style={{
+              <p style={{ ...colLink, cursor: 'default' } as React.CSSProperties}>São Paulo, Brasil</p>
+              <a href="https://www.instagram.com/gustavodigiusto/" target="_blank" rel="noopener" style={colLink}>Instagram</a>
+              <a href="https://www.linkedin.com/in/gustavo-di-giusto-022272195/" target="_blank" rel="noopener" style={colLink}>LinkedIn</a>
+              <Link href="/planos" style={{
                 fontSize: '0.8rem', color: '#FF8B45', textDecoration: 'none',
                 fontFamily: 'var(--font-jakarta), sans-serif', fontWeight: 600,
-              }}>Agendar Avaliação ↗</Link>
+              }}>Agendar consulta ↗</Link>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom bar — identificação CFM */}
         <div style={{
           borderTop: '1px solid rgba(255,255,255,0.05)',
           paddingTop: '1.25rem',
@@ -112,19 +99,29 @@ export default function Footer() {
           gap: '0.5rem',
         }}>
           <p style={{
-            fontSize: '0.7rem', color: 'rgba(255,255,255,0.25)',
+            fontSize: '0.7rem', color: 'rgba(255,255,255,0.3)', lineHeight: 1.7,
             fontFamily: 'var(--font-jakarta), sans-serif',
-          }}>© 2026 Garden Medical. Todos os direitos reservados.</p>
-          <div style={{ display: 'flex', gap: '1.25rem' }}>
-            {["Instagram", "LinkedIn"].map(s => (
-              <span key={s} style={{
-                fontSize: '0.7rem', color: 'rgba(255,255,255,0.3)',
-                fontFamily: 'var(--font-jakarta), sans-serif', cursor: 'pointer',
-              }}>{s}</span>
-            ))}
-          </div>
+          }}>
+            Responsável técnico: Dr. Gustavo Di Giusto — CRM SP 215157.<br />
+            © 2026 Garden. Este site não substitui consulta médica e não é canal de urgência.
+          </p>
+          <Link href="/entrar" style={{
+            fontSize: '0.7rem', color: 'rgba(255,255,255,0.25)', textDecoration: 'none',
+            fontFamily: 'var(--font-jakarta), sans-serif',
+          }}>Área restrita</Link>
         </div>
       </div>
     </footer>
   );
 }
+
+const colTitle: React.CSSProperties = {
+  fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase',
+  letterSpacing: '0.1em', color: 'rgba(255,255,255,0.4)', marginBottom: '0.75rem',
+  fontFamily: 'var(--font-jakarta), sans-serif',
+};
+
+const colLink: React.CSSProperties = {
+  fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', textDecoration: 'none',
+  fontFamily: 'var(--font-jakarta), sans-serif', transition: 'color 0.2s',
+};

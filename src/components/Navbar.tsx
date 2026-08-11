@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// "Acompanhamento" em vez de "Planos": além de descrever o produto,
+// evita a leitura de "plano de saúde" — sensível dado o terreno ANS
+// (04-juridico §6). O acesso do médico é por /entrar, fora do menu.
 const links = [
   { href: "/", label: "Início" },
-  { href: "/visao-e-missao", label: "Visão e Missão" },
-  { href: "/onboarding", label: "Pré-Consulta" },
-  { href: "/dashboard", label: "Portal Paciente" },
-  { href: "/medico/dashboard", label: "Médico" },
+  { href: "/planos", label: "Acompanhamento" },
+  { href: "/mapa", label: "Mapa de Estilo de Vida" },
+  { href: "/visao-e-missao", label: "A Garden" },
 ];
 
 export default function Navbar() {
@@ -74,7 +76,7 @@ export default function Navbar() {
       </div>
 
       {/* CTA */}
-      <Link href="/onboarding" style={{
+      <Link href="/planos" style={{
         background: 'white',
         color: '#050a0f',
         fontSize: '0.8rem',
