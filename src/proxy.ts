@@ -14,13 +14,33 @@ import { NextResponse, type NextRequest } from "next/server";
  * consulta core.app_user no servidor. A própria documentação do
  * Next avisa que o proxy não deve ser a solução de autorização.
  */
+const ehUrlValida = (u: string | undefined): u is string =>
+  !!u && /^https?:\/\/.+/.test(u);
+
 export async function proxy(request: NextRequest) {
   let resposta = NextResponse.next({ request });
 
-  const db = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  // Configuração ausente ou torta não pode derrubar o site inteiro.
+  // O proxy roda em TODA requisição: se ele estourar, até /planos
+  // — que nem toca no banco — devolve 500. Já aconteceu uma vez,
+  // com a URL do Supabase preenchida com a chave publicável.
+  //
+  // Aqui seguimos sem sessão. Quem protege /medico é exigirMedico(),
+  // no servidor, e sem sessão ele redireciona para /entrar. Falha
+  // fechada onde importa, aberta onde é público.
+  if (!ehUrlValida(url) || !anon) {
+    console.error(
+      "[proxy] Supabase mal configurado — NEXT_PUBLIC_SUPABASE_URL precisa ser " +
+        "uma URL http(s) e NEXT_PUBLIC_SUPABASE_ANON_KEY não pode estar vazia. " +
+        "Seguindo sem sessão; /medico continua bloqueado pelo servidor."
+    );
+    return resposta;
+  }
+
+  const db = createServerClient(url, anon, {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (aDefinir) => {
@@ -36,15 +56,23 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await db.auth.getUser();
+  // Rede fora do ar também não pode derrubar página pública.
+  let temSessao = false;
+  try {
+    const {
+      data: { user },
+    } = await db.auth.getUser();
+    temSessao = !!user;
+  } catch (e) {
+    console.error("[proxy] falha ao validar sessão:", e instanceof Error ? e.message : e);
+    // Segue sem sessão: /medico cai no guarda do servidor.
+  }
 
-  if (!user && request.nextUrl.pathname.startsWith("/medico")) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/entrar";
-    url.searchParams.set("de", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
+  if (!temSessao && request.nextUrl.pathname.startsWith("/medico")) {
+    const destino = request.nextUrl.clone();
+    destino.pathname = "/entrar";
+    destino.searchParams.set("de", request.nextUrl.pathname);
+    return NextResponse.redirect(destino);
   }
 
   return resposta;

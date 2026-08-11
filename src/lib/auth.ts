@@ -13,7 +13,14 @@ import { redirect } from "next/navigation";
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
+const configuracaoValida = () => /^https?:\/\/.+/.test(URL ?? "") && !!ANON;
+
 export async function clienteServidor() {
+  if (!configuracaoValida()) {
+    throw new Error(
+      "Supabase mal configurado: NEXT_PUBLIC_SUPABASE_URL precisa ser uma URL http(s)."
+    );
+  }
   const jar = await cookies();
   return createServerClient(URL, ANON, {
     cookies: {
@@ -39,32 +46,46 @@ export type Sessao = {
   personId: string | null;
 };
 
+/**
+ * Devolve null em QUALQUER problema — configuração torta, rede fora,
+ * token inválido. Nunca estoura.
+ *
+ * Falhar para "sem sessão" é falhar fechado: quem chama é
+ * exigirMedico(), que redireciona para o login. Uma exceção aqui
+ * viraria erro 500 numa página protegida, o que é feio e não é mais
+ * seguro do que mandar para o login.
+ */
 export async function sessaoAtual(): Promise<Sessao | null> {
-  const db = await clienteServidor();
+  try {
+    const db = await clienteServidor();
 
-  // getUser() valida o token contra o servidor do Supabase.
-  // getSession() apenas lê o cookie e é falsificável — não usar
-  // para decidir acesso.
-  const {
-    data: { user },
-  } = await db.auth.getUser();
-  if (!user) return null;
+    // getUser() valida o token contra o servidor do Supabase.
+    // getSession() apenas lê o cookie e é falsificável — não usar
+    // para decidir acesso.
+    const {
+      data: { user },
+    } = await db.auth.getUser();
+    if (!user) return null;
 
-  const { data: appUser } = await db
-    .schema("core")
-    .from("app_user")
-    .select("role, person_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
+    const { data: appUser } = await db
+      .schema("core")
+      .from("app_user")
+      .select("role, person_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
 
-  if (!appUser) return null;
+    if (!appUser) return null;
 
-  return {
-    userId: user.id,
-    email: user.email ?? null,
-    papel: appUser.role as "medico" | "paciente",
-    personId: appUser.person_id,
-  };
+    return {
+      userId: user.id,
+      email: user.email ?? null,
+      papel: appUser.role as "medico" | "paciente",
+      personId: appUser.person_id,
+    };
+  } catch (e) {
+    console.error("[auth] sessão indisponível:", e instanceof Error ? e.message : e);
+    return null;
+  }
 }
 
 /** Interrompe a renderização e redireciona se não for o médico. */
