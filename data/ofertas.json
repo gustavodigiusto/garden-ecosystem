@@ -1,0 +1,61 @@
+{
+  "geradoEm": "2026-08-01T19:57:34.285Z",
+  "origem": "garden-business/data/state.json",
+  "medico": {
+    "nome": "Dr. Gustavo Di Giusto",
+    "crm": "CRM SP 215157",
+    "promessa": "Você já sabe o que fazer. O que falta é alguém medindo, ajustando e acompanhando junto."
+  },
+  "exibirPreco": true,
+  "ofertas": [
+    {
+      "id": "avaliacao",
+      "tier": "Entrada",
+      "nome": "Avaliação Garden",
+      "preco": 450,
+      "duracaoMin": 60,
+      "destaque": false,
+      "inclui": [
+        "Encontro único de 60 minutos",
+        "Leitura dos exames que o paciente já tem",
+        "Plano de 30 dias por escrito",
+        "Valor abatido no Acompanhamento se migrar em até 30 dias"
+      ],
+      "naoInclui": []
+    },
+    {
+      "id": "acompanhamento",
+      "tier": "Principal",
+      "nome": "Acompanhamento Garden · 90 dias",
+      "preco": 1500,
+      "duracaoMin": 60,
+      "destaque": true,
+      "inclui": [
+        "Avaliação inicial ampliada",
+        "Mapa de estilo de vida com metas mensuráveis",
+        "Duas revisões (dia 30 e dia 75)",
+        "Biblioteca de handouts do seu caso",
+        "Canal assíncrono de dúvidas",
+        "Acesso ao portal Garden durante o programa"
+      ],
+      "naoInclui": []
+    },
+    {
+      "id": "avulsa",
+      "tier": "Lateral",
+      "nome": "Consulta avulsa",
+      "preco": 600,
+      "duracaoMin": 60,
+      "destaque": false,
+      "inclui": [
+        "Consulta única de 60 minutos",
+        "Orientações por escrito"
+      ],
+      "naoInclui": [
+        "Plano estruturado de 30 dias",
+        "Acompanhamento posterior",
+        "Abatimento em outra oferta"
+      ]
+    }
+  ]
+}

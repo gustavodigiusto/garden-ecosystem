@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { exigirMedico } from "@/lib/auth";
 
 const medNavItems = [
   {
@@ -49,7 +50,12 @@ const medNavItems = [
   },
 ];
 
-export default function MedicoLayout({ children }: { children: React.ReactNode }) {
+export default async function MedicoLayout({ children }: { children: React.ReactNode }) {
+  // A autorização de verdade mora aqui, no servidor, consultando
+  // core.app_user. O proxy só faz um desvio otimista — ele não pode
+  // ser a única barreira (documentação do Next 16, "Proxy").
+  await exigirMedico();
+
   return (
     <div className="flex gap-8 min-h-[calc(100vh-9rem)]">
       {/* Sidebar Médica */}
