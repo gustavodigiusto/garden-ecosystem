@@ -1,4 +1,9 @@
 import { serverDb } from "@/lib/supabase";
+import {
+  googleConfigurado,
+  periodosOcupados,
+  removerColisoes,
+} from "@/lib/googleCalendar";
 
 /**
  * Horários livres para o calendário público.
@@ -6,9 +11,13 @@ import { serverDb } from "@/lib/supabase";
  * Usa scheduling.free_slots(), que é SECURITY DEFINER e devolve apenas
  * instantes — nunca quem reservou. Por isso é seguro expor sem sessão.
  *
- * A camada do Google Calendar entra aqui, entre o banco e a resposta:
- * se a consulta free/busy falhar, ESCONDEMOS os horários em vez de
- * arriscar vender um que já está ocupado (03-agenda.md §5).
+ * A camada do Google Calendar entra aqui, entre o banco e a resposta.
+ * Três modos, e a diferença importa:
+ *   - não configurado  → horários saem sem o filtro (integração off)
+ *   - configurado e ok → colisões com compromissos pessoais somem
+ *   - configurado e FALHANDO → 500, nenhum horário exibido. Falha
+ *     fechada: melhor não mostrar nada do que vender um horário em
+ *     que você tem médico marcado (03-agenda.md §5).
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -42,10 +51,29 @@ export async function GET(request: Request) {
   }
 
   type Slot = { slot_start: string; slot_end: string };
-  const horarios = ((data ?? []) as Slot[]).map((s) => ({
+  let horarios = ((data ?? []) as Slot[]).map((s) => ({
     inicio: s.slot_start,
     fim: s.slot_end,
   }));
+
+  if (googleConfigurado() && horarios.length > 0) {
+    try {
+      const ocupado = await periodosOcupados(
+        `${de}T00:00:00-03:00`,
+        `${ate}T23:59:59-03:00`
+      );
+      horarios = removerColisoes(horarios, ocupado);
+    } catch (e) {
+      console.error(
+        "google free/busy:",
+        e instanceof Error ? e.message : String(e)
+      );
+      return Response.json(
+        { erro: "Não foi possível carregar os horários." },
+        { status: 500 }
+      );
+    }
+  }
 
   return Response.json({ horarios });
 }
