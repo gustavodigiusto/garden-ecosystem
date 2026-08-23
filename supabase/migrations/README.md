@@ -13,6 +13,16 @@ editada: correção vira arquivo novo.
 | `0006_rls.sql` | permissões — **o arquivo mais crítico** |
 | `0007_verificacao.sql` | trava que falha a migração se algo estiver frouxo |
 | `0008_service_role.sql` | corrige omissão do `0006`: acesso do `service_role` |
+| `0009_source_detail.sql` | corrige o índice único que quebrava o 2º paciente a agendar |
+| `0010_auditoria_prontuario.sql` | corrige a auditoria do `0004` — **sem ela o prontuário não grava** |
+
+> **Sobre o `0010`:** o gatilho do `0004` gravava `lower(tg_op)` (`'insert'`) em
+> `core.audit_log.action`, que só aceita `('read','create','update','delete')`.
+> Todo INSERT em `clinical.*` falhava com violação de check — e ninguém viu,
+> porque nada escrevia no prontuário até a Fase 2. O mesmo gatilho gravava ator
+> nulo: `auth.uid()` é nulo para o `service_role`, que é como o servidor escreve.
+> Agora o ator vem do cabeçalho `x-ator-id` (`serverDbComoAtor` em
+> `src/lib/supabase.ts`). A migração se autoverifica e desfaz o teste.
 
 > **Sobre o `0008`:** o `0006` concedeu acesso a `anon` e `authenticated` e esqueceu
 > do `service_role` — o papel usado por todo código de servidor. O sintoma é
@@ -49,7 +59,11 @@ supabase db push
    ```
 3. **Ativar backup diário** e testar um restore de verdade. Backup não testado não é
    backup — e aqui a guarda é de 20 anos.
-4. **Rodar a suíte de verificação** abaixo.
+4. **Criar o bucket privado de exames:** `node scripts/criar-bucket-exames.mjs`.
+   É idempotente e fecha o bucket se alguém o abrir.
+5. **Conferir a Fase 2:** `node scripts/verificar-prontuario.mjs` — tabelas do
+   prontuário, migração `0010`, ator na auditoria, cadência, bucket e login.
+6. **Rodar a suíte de verificação** abaixo.
 
 ## Verificação manual (10 minutos que valem o ano)
 

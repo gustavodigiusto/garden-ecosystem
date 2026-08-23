@@ -44,13 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Navbar />
 
         {/* Content */}
-        <main style={{
-          minHeight: '100vh',
-          paddingTop: '7rem',
-          paddingBottom: '3rem',
-          paddingLeft: 'clamp(1.5rem, 6vw, 5rem)',
-          paddingRight: 'clamp(1.5rem, 6vw, 5rem)',
-        }}>
+        <main className="page-main">
           <div style={{ maxWidth: '1300px', margin: '0 auto', height: '100%', display: 'flex', flexDirection: 'column' }}>
             {children}
           </div>

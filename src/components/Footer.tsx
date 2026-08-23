@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 /**
  * O rodapé carrega a identificação exigida pela CFM 2.336/2023 em
@@ -26,15 +27,14 @@ export default function Footer() {
         }}>
           {/* Brand */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-              <div style={{
-                width: '14px', height: '22px', borderRadius: '100px',
-                border: '1.5px solid rgba(255,255,255,0.4)', transform: 'rotate(-12deg)',
-              }} />
-              <span style={{
-                fontFamily: 'var(--font-playfair), serif',
-                fontSize: '1rem', fontWeight: 300, letterSpacing: '0.06em', color: 'white',
-              }}>Garden</span>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+              <Image 
+                src="/logo-garden.png" 
+                alt="Garden OS" 
+                width={100} 
+                height={25} 
+                style={{ objectFit: "contain", width: "auto", height: "22px" }}
+              />
             </div>
             <p style={{
               fontSize: '0.8rem', color: 'rgba(255,255,255,0.35)', lineHeight: 1.6,

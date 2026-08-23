@@ -422,3 +422,177 @@ section { scroll-margin-top: 5rem; }
   .glass-card { border-radius: 16px; }
   .glass-card-static { border-radius: 16px; }
 }
+
+/* ═══════════════════════════════════════════
+   Barra superior
+
+   Estilo em CSS, e não inline no componente,
+   por um motivo só: style={{}} não aceita
+   media query. A barra precisava disso — no
+   celular os quatro links quebravam linha
+   dentro da pílula e ela virava um bloco alto.
+   ═══════════════════════════════════════════ */
+.navbar {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 95%;
+  max-width: 1200px;
+  z-index: 1000;
+}
+
+.navbar-pill {
+  background: rgba(8, 14, 22, 0.88);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 100px;
+  padding: 0.65rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+}
+
+.navbar-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.navbar-marca-nome {
+  font-family: var(--font-playfair), serif;
+  font-size: 1.1rem;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: white;
+  white-space: nowrap;
+}
+
+/* Marca-d'água removida (agora usando o logo oficial) */
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.navbar-link {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-family: var(--font-jakarta), sans-serif;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.navbar-link:hover { color: rgba(255, 255, 255, 0.9); }
+
+.navbar-link[aria-current="page"] {
+  color: white;
+  font-weight: 600;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--accent-orange);
+}
+
+.navbar-cta {
+  background: white;
+  color: #050a0f;
+  font-size: 0.8rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 100px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-jakarta), sans-serif;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.navbar-menu-botao {
+  display: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.navbar-painel { display: none; }
+
+@media (max-width: 860px) {
+  .navbar { top: 0.75rem; width: calc(100% - 1.5rem); }
+
+  .navbar-pill {
+    padding: 0.5rem 0.6rem 0.5rem 1.1rem;
+    min-height: 52px;
+    gap: 0.5rem;
+  }
+
+  /* Os links saem da pílula e vão para o painel */
+  .navbar-pill .navbar-links { display: none; }
+  .navbar-menu-botao { display: inline-flex; }
+
+  .navbar-cta {
+    font-size: 0.75rem;
+    padding: 0.45rem 0.9rem;
+  }
+
+  .navbar-painel {
+    display: block;
+    margin-top: 0.5rem;
+    background: rgba(8, 14, 22, 0.96);
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+
+  .navbar-painel .navbar-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .navbar-painel .navbar-link {
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    font-size: 0.95rem;
+  }
+
+  .navbar-painel .navbar-link[aria-current="page"] {
+    border-bottom: none;
+    background: rgba(255, 255, 255, 0.06);
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar-marca-nome { display: none; }
+}
+
+/* O respiro do topo acompanha a altura da barra */
+.page-main {
+  min-height: 100vh;
+  padding-top: 7rem;
+  padding-bottom: 3rem;
+  padding-left: clamp(1.25rem, 6vw, 5rem);
+  padding-right: clamp(1.25rem, 6vw, 5rem);
+}
+
+@media (max-width: 860px) {
+  .page-main { padding-top: 5.25rem; }
+}

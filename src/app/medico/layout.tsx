@@ -20,25 +20,9 @@ const medNavItems = [
       </svg>
     ),
   },
-  {
-    href: "/medico/chart-assistant",
-    label: "Chart Assistant",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-      </svg>
-    ),
-    badge: "IA",
-  },
-  {
-    href: "/medico/prontuarios",
-    label: "Prontuários",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-      </svg>
-    ),
-  },
+  // O Chart Assistant precisa saber de quem é a consulta: sem
+  // paciente ele não tem histórico para escrever um SOAP. Por isso
+  // ele não é um item de menu solto — entra pelo paciente.
   {
     href: "/medico/agenda",
     label: "Agenda",
@@ -82,31 +66,12 @@ export default async function MedicoLayout({ children }: { children: React.React
             >
               <span className="group-hover:text-[#5A9B93] transition-colors">{item.icon}</span>
               <span className="flex-1 font-jakarta">{item.label}</span>
-              {item.badge && (
-                <span className="badge badge-teal text-[0.6rem]">{item.badge}</span>
-              )}
             </Link>
           ))}
         </div>
 
-        {/* Today's Stats */}
-        <div className="glass-card-static p-5">
-          <p className="text-xs text-white/40 uppercase tracking-widest mb-4 font-jakarta font-semibold">Hoje</p>
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-white/60 font-jakarta">Consultas</span>
-              <span className="text-sm font-bold text-white font-jakarta">5/5</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-white/60 font-jakarta">Prontuários</span>
-              <span className="text-sm font-bold text-[#FFC46A] font-jakarta">3 pendentes</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-white/60 font-jakarta">Exames</span>
-              <span className="text-sm font-bold text-[#FF8B45] font-jakarta">5 revisões</span>
-            </div>
-          </div>
-        </div>
+        {/* Os números do dia moram no painel, vindos do banco. Um
+            resumo fixo aqui só voltaria a mentir. */}
 
         {/* Switch to Patient View */}
         <Link

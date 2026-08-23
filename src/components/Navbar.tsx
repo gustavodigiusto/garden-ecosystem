@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 // "Acompanhamento" em vez de "Planos": além de descrever o produto,
 // evita a leitura de "plano de saúde" — sensível dado o terreno ANS
@@ -13,82 +15,90 @@ const links = [
   { href: "/visao-e-missao", label: "A Garden" },
 ];
 
+/**
+ * Barra superior.
+ *
+ * No celular a pílula guarda só marca e "Agendar": os links vão para
+ * um painel que abre por baixo. Antes eles ficavam na pílula e
+ * quebravam em três linhas — a barra ocupava um terço da tela e
+ * empurrava o conteúdo para fora.
+ *
+ * O layout mora em globals.css (`.navbar*`) porque style inline não
+ * aceita media query.
+ */
 export default function Navbar() {
   const pathname = usePathname();
+  const [aberto, setAberto] = useState(false);
+
+  // Navegar fecha o menu. Sem isto o painel fica aberto por cima da
+  // página nova, já que o componente não é remontado entre rotas.
+  useEffect(() => setAberto(false), [pathname]);
+
+  const ativo = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+  const lista = (
+    <div className="navbar-links">
+      {links.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          className="navbar-link"
+          aria-current={ativo(link.href) ? "page" : undefined}
+        >
+          {link.label}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
-    <nav style={{
-      position: 'fixed',
-      top: '1.25rem',
-      left: '50%',
-      transform: 'translateX(-50%)',
-      width: '95%',
-      maxWidth: '1200px',
-      zIndex: 1000,
-      background: 'rgba(8,14,22,0.88)',
-      backdropFilter: 'blur(28px) saturate(200%)',
-      WebkitBackdropFilter: 'blur(28px) saturate(200%)',
-      border: '1px solid rgba(255,255,255,0.08)',
-      borderRadius: '100px',
-      padding: '0.65rem 1.75rem',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-    }}>
-      {/* Logo */}
-      <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none' }}>
-        <div style={{
-          width: '16px',
-          height: '24px',
-          borderRadius: '100px',
-          border: '1.5px solid rgba(255,255,255,0.55)',
-          transform: 'rotate(-12deg)',
-        }} />
-        <span style={{
-          fontFamily: 'var(--font-playfair), serif',
-          fontSize: '1.1rem',
-          fontWeight: 300,
-          letterSpacing: '0.06em',
-          color: 'white',
-        }}>Garden</span>
-      </Link>
-      
-      {/* Nav Links */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1.75rem', fontSize: '0.875rem' }}>
-        {links.map(link => {
-          const isActive = link.href !== "#" && (link.href === "/" ? pathname === "/" : pathname.startsWith(link.href));
-          return (
-            <Link key={link.href} href={link.href} style={{
-              color: isActive ? 'white' : 'rgba(255,255,255,0.6)',
-              textDecoration: 'none',
-              fontWeight: isActive ? 600 : 400,
-              fontSize: '0.85rem',
-              fontFamily: 'var(--font-jakarta), sans-serif',
-              transition: 'color 0.2s ease',
-              position: 'relative',
-              paddingBottom: isActive ? '2px' : undefined,
-              borderBottom: isActive ? '2px solid #FF8B45' : undefined,
-            }}>
-              {link.label}
-            </Link>
-          );
-        })}
+    <nav className="navbar">
+      <div className="navbar-pill">
+        <Link href="/" className="navbar-marca">
+          <Image 
+            src="/logo-garden.png" 
+            alt="Garden OS" 
+            width={110} 
+            height={28} 
+            style={{ objectFit: "contain", width: "auto", height: "24px" }}
+            priority
+          />
+        </Link>
+
+        {lista}
+
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <Link href="/planos" className="navbar-cta">
+            Agendar ↗
+          </Link>
+
+          <button
+            type="button"
+            className="navbar-menu-botao"
+            onClick={() => setAberto((a) => !a)}
+            aria-expanded={aberto}
+            aria-label={aberto ? "Fechar menu" : "Abrir menu"}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+              {aberto ? (
+                <>
+                  <path d="M6 6l12 12" />
+                  <path d="M18 6L6 18" />
+                </>
+              ) : (
+                <>
+                  <path d="M4 7h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 17h16" />
+                </>
+              )}
+            </svg>
+          </button>
+        </div>
       </div>
 
-      {/* CTA */}
-      <Link href="/planos" style={{
-        background: 'white',
-        color: '#050a0f',
-        fontSize: '0.8rem',
-        padding: '0.5rem 1.25rem',
-        borderRadius: '100px',
-        fontWeight: 700,
-        textDecoration: 'none',
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '0.3rem',
-        fontFamily: 'var(--font-jakarta), sans-serif',
-      }}>Agendar ↗</Link>
+      {aberto && <div className="navbar-painel">{lista}</div>}
     </nav>
   );
 }

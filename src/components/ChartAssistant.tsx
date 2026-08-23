@@ -20,8 +20,12 @@ interface PatientContext {
     assessment: string;
     plan: string;
   }[];
-  labResults: { name: string; value: string; unit: string; status: string }[];
+  // `ref` é a faixa de referência do laboratório, não uma
+  // classificação nossa: o sistema não rotula exame (04-juridico §7).
+  labResults: { name: string; value: string; unit: string; ref: string }[];
   prescriptions: { name: string; dose: string; frequency: string }[];
+  /** Respostas da pré-consulta, nas palavras do paciente. */
+  relato?: string;
 }
 
 interface NewConsultation {
@@ -61,7 +65,12 @@ function buildPatientContextString(p: PatientContext): string {
     const labels: Record<string, string> = { weight: "Peso", height: "Altura", bmi: "IMC", bp: "PA", hr: "FC", temp: "Temp" };
     return `${labels[k] || k}: ${v}`;
   }).join(", ");
-  lines.push(`SINAIS VITAIS: ${vitalsStr}`);
+  if (vitalsStr) lines.push(`SINAIS VITAIS: ${vitalsStr}`);
+
+  if (p.relato) {
+    lines.push(`\nRELATO DA PRÉ-CONSULTA (palavras do paciente):`);
+    lines.push(p.relato);
+  }
 
   if (p.prescriptions.length) {
     lines.push(`\nPRESCRIÇÕES ATIVAS:`);
@@ -70,7 +79,9 @@ function buildPatientContextString(p: PatientContext): string {
 
   if (p.labResults.length) {
     lines.push(`\nEXAMES RECENTES:`);
-    p.labResults.forEach((l) => lines.push(`  - ${l.name}: ${l.value} ${l.unit} [${l.status}]`));
+    p.labResults.forEach((l) =>
+      lines.push(`  - ${l.name}: ${l.value} ${l.unit}${l.ref ? ` (referência ${l.ref})` : ""}`)
+    );
   }
 
   if (p.consultations.length) {
