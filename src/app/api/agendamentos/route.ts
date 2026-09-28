@@ -1,3 +1,4 @@
+import { agendamentoAberto, respostaAgendamentoFechado } from "@/lib/agendamento";
 import { randomUUID } from "node:crypto";
 import { serverDb, CONFLITO_DE_HORARIO } from "@/lib/supabase";
 import { acharOferta } from "@/lib/ofertas";
@@ -23,6 +24,10 @@ type Corpo = {
 };
 
 export async function POST(request: Request) {
+  // Standby de 28/09. A recusa fica aqui, no servidor: esconder o botao
+  // na tela nao impede um POST direto, e o repositorio e publico.
+  if (!agendamentoAberto()) return respostaAgendamentoFechado();
+
   let c: Corpo;
   try {
     c = await request.json();

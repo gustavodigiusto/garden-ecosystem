@@ -1,3 +1,4 @@
+import { agendamentoAberto, respostaAgendamentoFechado } from "@/lib/agendamento";
 import { serverDb } from "@/lib/supabase";
 
 /**
@@ -8,6 +9,11 @@ import { serverDb } from "@/lib/supabase";
  * e-mail robótico (03-agenda.md §4.4).
  */
 export async function POST(request: Request) {
+  // Standby de 28/09: sem agenda no site, nao ha vaga para esperar.
+  // Entrar numa lista e uma promessa de retorno que nao vamos cumprir
+  // por enquanto — melhor mandar a pessoa conversar.
+  if (!agendamentoAberto()) return respostaAgendamentoFechado();
+
   let c: { nome?: string; email?: string; preferencia?: string; ofertaId?: string; modalidade?: string };
   try {
     c = await request.json();

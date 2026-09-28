@@ -1,3 +1,4 @@
+import { agendamentoAberto, respostaAgendamentoFechado } from "@/lib/agendamento";
 import { serverDb } from "@/lib/supabase";
 import {
   googleConfigurado,
@@ -20,6 +21,10 @@ import {
  *     que você tem médico marcado (03-agenda.md §5).
  */
 export async function GET(request: Request) {
+  // Standby de 28/09: nao exibir agenda. Antes de qualquer consulta ao
+  // banco — nem o formato dos horarios deve vazar enquanto esta fechado.
+  if (!agendamentoAberto()) return respostaAgendamentoFechado();
+
   const url = new URL(request.url);
   const de = url.searchParams.get("de");
   const ate = url.searchParams.get("ate");

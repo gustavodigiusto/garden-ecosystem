@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { OFERTAS, MEDICO, EXIBIR_PRECO, precoEmReais } from "@/lib/ofertas";
+import { agendamentoAberto } from "@/lib/agendamento";
+import { linkWhatsApp, mensagemSobreOferta } from "@/lib/contato";
 
 export const metadata: Metadata = {
   title: "Formas de acompanhamento · Garden",
@@ -9,6 +11,24 @@ export const metadata: Metadata = {
 };
 
 export default function Planos() {
+  // Standby de 28/09: o cartao leva a conversa, nao ao fluxo de agenda.
+  const aberto = agendamentoAberto();
+
+  // Mesma aparencia nos dois estados: so o destino e o rotulo mudam.
+  const estiloCta = (destaque?: boolean) => ({
+    marginTop: "auto",
+    display: "block",
+    textAlign: "center" as const,
+    padding: "0.95rem 1.5rem",
+    borderRadius: "var(--radius-pill)",
+    textDecoration: "none",
+    fontWeight: 600,
+    fontSize: "0.98rem",
+    background: destaque ? "var(--accent-orange)" : "transparent",
+    color: destaque ? "#1a0d04" : "var(--text-primary)",
+    border: destaque ? "none" : "1px solid var(--glass-border)",
+  });
+
   return (
     <div style={{ width: "100%" }}>
       <header style={{ maxWidth: 760, marginBottom: "3.5rem" }}>
@@ -142,24 +162,22 @@ export default function Planos() {
               ))}
             </ul>
 
-            <Link
-              href={`/agendar?oferta=${o.id}`}
-              style={{
-                marginTop: "auto",
-                display: "block",
-                textAlign: "center",
-                padding: "0.95rem 1.5rem",
-                borderRadius: "var(--radius-pill)",
-                textDecoration: "none",
-                fontWeight: 600,
-                fontSize: "0.98rem",
-                background: o.destaque ? "var(--accent-orange)" : "transparent",
-                color: o.destaque ? "#1a0d04" : "var(--text-primary)",
-                border: o.destaque ? "none" : "1px solid var(--glass-border)",
-              }}
-            >
-              Agendar
-            </Link>
+            {aberto ? (
+              <Link href={`/agendar?oferta=${o.id}`} style={estiloCta(o.destaque)}>
+                Agendar
+              </Link>
+            ) : (
+              /* Standby: o cartão leva à conversa. `<a>` e não `<Link>`
+                 porque o destino é externo — Link é para rota interna. */
+              <a
+                href={linkWhatsApp(mensagemSobreOferta(o.nome))}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={estiloCta(o.destaque)}
+              >
+                Falar no WhatsApp
+              </a>
+            )}
           </article>
         ))}
       </div>
