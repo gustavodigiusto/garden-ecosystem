@@ -1,9 +1,15 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import { recusarSeNaoMedico } from "@/lib/auth";
 
 const MODEL_NAME = "gemini-2.5-flash";
 
 export async function POST(req: NextRequest) {
+  // Guarda antes de ler o audio: sem isto, qualquer pessoa manda
+  // arquivo arbitrario para transcrever com a chave do projeto.
+  const recusa = await recusarSeNaoMedico();
+  if (recusa) return recusa;
+
   try {
     const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 

@@ -95,3 +95,27 @@ export async function exigirMedico(): Promise<Sessao> {
   if (s.papel !== "medico") redirect("/");
   return s;
 }
+
+/**
+ * Guarda para ROTA DE API. Devolve a resposta de recusa, ou null
+ * quando pode seguir:
+ *
+ *   const recusa = await recusarSeNaoMedico();
+ *   if (recusa) return recusa;
+ *
+ * Por que não reaproveitar exigirMedico(): ele chama redirect(), que
+ * numa rota de API devolveria 307 com HTML para um fetch() que espera
+ * JSON. Aqui a recusa é 401 com corpo JSON.
+ *
+ * Vale para /api/gemini e /api/transcribe, que carregam a
+ * GEMINI_API_KEY: sem guarda, qualquer pessoa na internet usa a chave
+ * do projeto — o repositório é público, o formato do payload não é
+ * segredo. O proxy não cobre isto: ele só redireciona /medico/*.
+ */
+export async function recusarSeNaoMedico(): Promise<Response | null> {
+  const s = await sessaoAtual();
+  if (!s || s.papel !== "medico") {
+    return Response.json({ error: "Não autorizado." }, { status: 401 });
+  }
+  return null;
+}

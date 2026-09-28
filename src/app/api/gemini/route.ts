@@ -1,9 +1,15 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest, NextResponse } from "next/server";
+import { recusarSeNaoMedico } from "@/lib/auth";
 
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
 
 export async function POST(req: NextRequest) {
+  // Guarda antes de qualquer leitura do corpo: a chave do Gemini nao
+  // sai do servidor, mas quem chama sem sessao gastaria a cota.
+  const recusa = await recusarSeNaoMedico();
+  if (recusa) return recusa;
+
   const { action, model, contents } = await req.json();
 
   if (!action || !model || !contents) {
